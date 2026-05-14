@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WallStreetSingh</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg:        #e8f4fd;
+  --bg2:       #d6ecf9;
+  --bg3:       #c4e3f5;
+  --surface:   #ffffff;
+  --surface2:  #f0f8fe;
+  --border:    #b3d4ec;
+  --border2:   #8cbfdf;
+  --navy:      #0a2342;
+  --navy2:     #0d2d58;
+  --navy3:     #1a3f72;
+  --navy-light:#2a5298;
+  --accent:    #1565c0;
+  --accent2:   #1976d2;
+  --sky:       #29b6f6;
+  --sky2:      #0288d1;
+  --gold:      #f57c00;
+  --red:       #c62828;
+  --green-val: #1b5e20;
+  --text:      #0a2342;
+  --text2:     #1a3f72;
+  --text3:     #4a6fa5;
+  --text4:     #7a9cc8;
+  --mono:      'IBM Plex Mono', monospace;
+  --sans:      'IBM Plex Sans', sans-serif;
+  --shadow:    0 2px 12px rgba(10,35,66,0.1);
+  --shadow2:   0 4px 24px rgba(10,35,66,0.15);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: var(--navy);
+  border-bottom: 3px solid var(--sky);
+  padding: 0 2rem;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow2);
+}
+
+.nav-brand { font-family: var(--mono); font-size: 15px; font-weight: 600; color: #fff; text-decoration: none; }
+.nav-brand span { color: var(--sky); }
+
+.nav-links { display: flex; gap: 0; list-style: none; }
+.nav-links a {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  color: rgba(255,255,255,0.6); text-decoration: none;
+  padding: 8px 16px; letter-spacing: 0.08em; text-transform: uppercase;
+  transition: all 0.2s; border-bottom: 3px solid transparent; margin-bottom: -3px;
+}
+.nav-links a:hover { color: #fff; border-bottom-color: var(--sky); }
+
+.nav-badge { font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,0.45); letter-spacing: 0.06em; }
+.nav-badge span { color: var(--sky); margin-left: 4px; }
+
+section { min-height: 100vh; padding: 100px 0 80px; }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+.section-label { font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--sky2); letter-spacing: 0.22em; text-transform: uppercase; margin-bottom: 8px; }
+.section-title { font-size: 32px; font-weight: 600; color: var(--navy); margin-bottom: 8px; line-height: 1.2; }
+.section-title span { color: var(--accent2); }
+.section-sub { font-size: 15px; color: var(--text3); margin-bottom: 40px; line-height: 1.7; max-width: 600px; }
+
+/* HERO */
+#hero {
+  min-height: 100vh; display: flex; align-items: center;
+  background: linear-gradient(160deg, #e8f4fd 0%, #cde8f7 50%, #d6ecf9 100%);
+  border-bottom: 1px solid var(--border2); position: relative; overflow: hidden;
+}
+#hero::before {
+  content: ''; position: absolute; top: -100px; right: -100px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(41,182,246,0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; position: relative; z-index: 1; }
+
+.hero-eyebrow {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em;
+  color: var(--sky2); text-transform: uppercase; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.hero-eyebrow::before { content: ''; display: inline-block; width: 28px; height: 2px; background: var(--sky); }
+
+.hero-name { font-family: var(--mono); font-size: clamp(34px,5vw,58px); font-weight: 700; color: var(--navy); line-height: 1.05; margin-bottom: 10px; }
+.hero-name span { color: var(--accent2); }
+.hero-role { font-size: 15px; color: var(--text3); margin-bottom: 24px; }
+
+.hero-desc {
+  font-size: 15px; color: var(--text2); line-height: 1.8; margin-bottom: 36px;
+  max-width: 460px; padding-left: 16px; border-left: 3px solid var(--sky);
+}
+
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.btn {
+  font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.04em;
+  padding: 12px 28px; text-decoration: none; border: 2px solid;
+  cursor: pointer; transition: all 0.2s; display: inline-block; border-radius: 4px;
+}
+.btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.btn-primary:hover { background: var(--navy2); box-shadow: var(--shadow2); }
+.btn-outline { background: transparent; color: var(--navy); border-color: var(--navy-light); }
+.btn-outline:hover { background: var(--navy); color: #fff; }
+
+.hero-card { background: var(--navy); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow2), 0 0 0 1px rgba(41,182,246,0.2); }
+.card-bar { background: var(--navy2); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 10px 16px; display: flex; align-items: center; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.card-bar-title { font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,0.35); margin-left: 8px; }
+.card-body { padding: 24px; font-family: var(--mono); font-size: 12px; line-height: 2.1; }
+.t-prompt { color: var(--sky); }
+.t-cmd { color: #fff; }
+.t-key { color: rgba(255,255,255,0.38); display: inline-block; min-width: 160px; }
+.t-val-up { color: #69f0ae; }
+.t-cursor { display: inline-block; width: 8px; height: 14px; background: var(--sky); animation: blink 1s step-end infinite; vertical-align: middle; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* ABOUT */
+#about { background: var(--surface); border-bottom: 1px solid var(--border); }
+.about-grid { display: grid; grid-template-columns: 280px 1fr; gap: 3rem; align-items: start; }
+.about-card { background: var(--navy); border-radius: 10px; padding: 28px; box-shadow: var(--shadow2); }
+.about-avatar { width: 72px; height: 72px; background: var(--sky2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 16px; }
+.about-handle { font-family: var(--mono); font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+.about-role-tag { font-size: 12px; color: var(--sky); margin-bottom: 20px; font-family: var(--mono); }
+.stat-row { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 18px; }
+.stat-item { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; }
+.stat-key { color: rgba(255,255,255,0.4); }
+.stat-val { color: var(--sky); font-weight: 500; }
+
+.about-content h3 { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--sky2); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 12px; margin-top: 28px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.about-content h3:first-child { margin-top: 0; }
+.about-content p { font-size: 14px; color: var(--text2); line-height: 1.9; margin-bottom: 14px; }
+.timeline { padding-left: 20px; border-left: 2px solid var(--border2); }
+.timeline-item { margin-bottom: 20px; position: relative; }
+.timeline-item::before { content: ''; position: absolute; left: -25px; top: 6px; width: 8px; height: 8px; background: var(--surface); border: 2px solid var(--accent2); border-radius: 50%; }
+.timeline-year { font-family: var(--mono); font-size: 10px; color: var(--accent2); letter-spacing: 0.15em; margin-bottom: 3px; }
+.timeline-text { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+/* PORTFOLIO */
+#portfolio { background: var(--bg); border-bottom: 1px solid var(--border); }
+.metric-strip { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 10px; margin-bottom: 20px; }
+.metric-block { background: var(--navy); border-radius: 8px; padding: 16px 20px; box-shadow: var(--shadow); }
+.metric-block .label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.18em; color: var(--sky); text-transform: uppercase; margin-bottom: 6px; opacity: 0.85; }
+.metric-block .value { font-family: var(--mono); font-size: 20px; font-weight: 500; color: #fff; }
+.metric-block .value.up { color: #69f0ae; }
+.metric-block .value.dn { color: #ff5252; }
+
+.port-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 14px; }
+
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); }
+.panel-header { background: var(--navy); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; }
+.panel-title { font-family: var(--mono); font-size: 10px; font-weight: 600; color: #fff; letter-spacing: 0.15em; text-transform: uppercase; }
+.panel-tag { font-family: var(--mono); font-size: 9px; color: var(--sky); opacity: 0.8; }
+.panel-body { padding: 16px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: var(--mono); }
+th { text-align: left; color: var(--text4); font-weight: 500; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; padding: 8px 8px 10px 0; border-bottom: 1px solid var(--border); }
+td { padding: 9px 8px 9px 0; border-bottom: 1px solid var(--bg2); color: var(--text2); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+.ticker { color: var(--navy); font-weight: 700; }
+.roi-pos { color: #1b5e20; font-weight: 600; }
+.roi-neg { color: var(--red); font-weight: 600; }
+.roe-val { color: var(--gold); }
+
+.tag { font-family: var(--mono); font-size: 9px; padding: 2px 7px; border-radius: 3px; font-weight: 600; letter-spacing: 0.06em; }
+.tag-stock  { background: #e3f2fd; color: #0d47a1; }
+.tag-etf    { background: #e8f5e9; color: #1b5e20; }
+.tag-bond   { background: #fff8e1; color: #e65100; }
+.tag-reit   { background: #f3e5f5; color: #4a148c; }
+.tag-crypto { background: #fff3e0; color: #bf360c; }
+.tag-other  { background: var(--bg2); color: var(--text3); }
+
+.add-form { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-top: 14px; box-shadow: var(--shadow); }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit,minmax(120px,1fr)); gap: 10px; margin-bottom: 12px; }
+.form-group label { font-family: var(--mono); font-size: 9px; color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase; display: block; margin-bottom: 5px; font-weight: 600; }
+
+input, select {
+  width: 100%; background: var(--bg2); border: 1px solid var(--border2);
+  color: var(--navy); font-family: var(--mono); font-size: 12px;
+  padding: 8px 10px; outline: none; border-radius: 4px; transition: border-color 0.2s, box-shadow 0.2s;
+}
+input:focus, select:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(25,118,210,0.12); background: var(--surface); }
+
+.btn-add { font-family: var(--sans); font-size: 13px; font-weight: 600; padding: 9px 22px; background: var(--navy); border: none; color: #fff; cursor: pointer; border-radius: 4px; transition: all 0.2s; }
+.btn-add:hover { background: var(--navy2); box-shadow: var(--shadow); }
+.btn-remove { font-family: var(--mono); font-size: 10px; padding: 3px 9px; background: transparent; border: 1px solid var(--border2); color: var(--text4); cursor: pointer; border-radius: 3px; transition: all 0.2s; }
+.btn-remove:hover { border-color: var(--red); color: var(--red); background: #ffebee; }
+.error-msg { font-family: var(--mono); font-size: 11px; color: var(--red); margin-left: 10px; }
+
+.mwr-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-top: 14px; overflow: hidden; box-shadow: var(--shadow); }
+.mwr-result { font-family: var(--mono); font-size: 13px; padding: 14px 16px; border-top: 1px solid var(--border); display: none; border-radius: 0 0 8px 8px; }
+
+/* SECURITIES */
+#securities { background: var(--bg2); border-bottom: 1px solid var(--border); }
+.securities-controls { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow); }
+.sec-form-row { display: grid; grid-template-columns: 90px 1fr 110px 110px 90px auto; gap: 10px; align-items: end; }
+.securities-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(300px,1fr)); gap: 14px; }
+.security-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 22px; position: relative; transition: border-color 0.2s, box-shadow 0.2s; box-shadow: var(--shadow); }
+.security-card:hover { border-color: var(--accent2); box-shadow: var(--shadow2); }
+.s-ticker { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+.s-name   { font-size: 12px; color: var(--text3); margin-bottom: 14px; }
+.s-price  { font-family: var(--mono); font-size: 20px; font-weight: 600; color: var(--navy2); margin-bottom: 4px; }
+.s-change { font-family: var(--mono); font-size: 13px; margin-bottom: 14px; font-weight: 500; }
+.s-thesis { font-size: 13px; color: var(--text2); line-height: 1.7; border-top: 1px solid var(--border); padding-top: 12px; }
+.s-signal { position: absolute; top: 18px; right: 18px; font-family: var(--mono); font-size: 9px; font-weight: 700; padding: 3px 9px; border-radius: 3px; letter-spacing: 0.12em; text-transform: uppercase; }
+.signal-buy   { background: #e8f5e9; color: #1b5e20; }
+.signal-hold  { background: #fff8e1; color: #e65100; }
+.signal-watch { background: #e3f2fd; color: #0d47a1; }
+
+/* CONCEPTS */
+#concepts { background: var(--surface); border-bottom: 1px solid var(--border); }
+.concepts-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(250px,1fr)); gap: 14px; }
+.concept-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s; box-shadow: var(--shadow); }
+.concept-card:hover { border-color: var(--accent2); box-shadow: var(--shadow2); }
+.c-header { background: var(--navy); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+.c-term { font-family: var(--mono); font-size: 15px; font-weight: 700; color: #fff; }
+.c-cat  { font-family: var(--mono); font-size: 9px; color: var(--sky); letter-spacing: 0.14em; text-transform: uppercase; }
+.c-body { padding: 14px 16px; font-size: 13px; color: var(--text2); line-height: 1.75; }
+.c-formula { font-family: var(--mono); font-size: 11px; color: var(--navy2); background: var(--bg2); border: 1px solid var(--border2); border-radius: 4px; padding: 8px 12px; margin-top: 10px; }
+
+/* WALL STREET */
+#wallstreet { background: var(--bg2); }
+.indices-bar { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 20px; }
+.index-block { background: var(--navy); border-radius: 8px; padding: 14px 18px; box-shadow: var(--shadow); }
+.index-name { font-family: var(--mono); font-size: 9px; color: var(--sky); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 4px; }
+.index-val  { font-family: var(--mono); font-size: 17px; font-weight: 600; color: #fff; margin-bottom: 2px; }
+.index-chg  { font-family: var(--mono); font-size: 12px; font-weight: 500; }
+.up { color: #69f0ae; }
+.dn { color: #ff5252; }
+
+.ws-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ws-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); }
+.ws-commentary { padding: 22px; }
+.commentary-date  { font-family: var(--mono); font-size: 9px; color: var(--accent2); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 10px; }
+.commentary-title { font-size: 16px; font-weight: 600; color: var(--navy); margin-bottom: 12px; line-height: 1.4; }
+.commentary-body  { font-size: 13px; color: var(--text2); line-height: 1.85; margin-bottom: 16px; }
+.commentary-tags  { display: flex; gap: 6px; flex-wrap: wrap; }
+.c-tag { font-family: var(--mono); font-size: 9px; color: var(--text3); background: var(--bg2); border: 1px solid var(--border2); padding: 3px 9px; border-radius: 3px; letter-spacing: 0.08em; }
+
+.news-feed { display: flex; flex-direction: column; }
+.news-item { padding: 14px 18px; border-bottom: 1px solid var(--bg2); transition: background 0.15s; cursor: pointer; }
+.news-item:last-child { border-bottom: none; }
+.news-item:hover { background: var(--bg); }
+.news-source   { font-family: var(--mono); font-size: 9px; color: var(--accent2); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 4px; font-weight: 700; }
+.news-headline { font-size: 13px; color: var(--text2); line-height: 1.5; margin-bottom: 4px; }
+.news-time     { font-family: var(--mono); font-size: 9px; color: var(--text4); }
+
+footer { background: var(--navy); padding: 32px 2rem; text-align: center; font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,0.38); }
+footer span { color: var(--sky); }
+
+@media (max-width: 860px) {
+  .hero-grid   { grid-template-columns: 1fr; }
+  .about-grid  { grid-template-columns: 1fr; }
+  .port-grid   { grid-template-columns: 1fr; }
+  .ws-grid     { grid-template-columns: 1fr; }
+  .indices-bar { grid-template-columns: 1fr 1fr; }
+  .sec-form-row{ grid-template-columns: 1fr 1fr; }
+  .nav-links   { display: none; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="#hero">WallStreet<span>Singh</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#securities">Securities</a></li>
+    <li><a href="#concepts">Concepts</a></li>
+    <li><a href="#wallstreet">Wall St</a></li>
+  </ul>
+  <div class="nav-badge">MARKET <span id="market-status">—</span></div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-eyebrow">Investor · Analyst · Brampton, ON</div>
+        <div class="hero-name">WallStreet<br><span>Singh</span></div>
+        <div class="hero-role">Self-taught investor tracking the markets</div>
+        <p class="hero-desc">Building a disciplined portfolio from the ground up. Documenting every decision, metric, and lesson — publicly. All data, no hype.</p>
+        <div class="hero-cta">
+          <a href="#portfolio" class="btn btn-primary">View Portfolio</a>
+          <a href="#about" class="btn btn-outline">My Story</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="card-bar">
+          <div class="dot" style="background:#ff5f57"></div>
+          <div class="dot" style="background:#febc2e"></div>
+          <div class="dot" style="background:#28c840"></div>
+          <span class="card-bar-title">portfolio_terminal.exe</span>
+        </div>
+        <div class="card-body">
+          <div><span class="t-prompt">$ </span><span class="t-cmd">run analysis --live</span></div>
+          <div><span class="t-key">portfolio ROI ........</span><span class="t-val-up" id="hero-roi">+0.00%</span></div>
+          <div><span class="t-key">avg ROE ..............</span><span class="t-val-up" id="hero-roe">N/A</span></div>
+          <div><span class="t-key">total value ..........</span><span class="t-val-up" id="hero-val">$0</span></div>
+          <div><span class="t-key">SWR (4%/yr) ..........</span><span class="t-val-up" id="hero-swr">$0</span></div>
+          <div><span class="t-key">status ...............</span><span class="t-val-up">LIVE</span></div>
+          <div style="margin-top:4px"><span class="t-prompt">$ </span><span class="t-cursor"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="section-label">// 01 — Identity</div>
+    <div class="section-title">About <span>me</span></div>
+    <p class="section-sub">The person behind the portfolio — where I started, why I started, and where I'm going.</p>
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="about-avatar">WS</div>
+        <div class="about-handle">WallStreetSingh</div>
+        <div class="about-role-tag">// Investor · Analyst</div>
+        <div class="stat-row">
+          <div class="stat-item"><span class="stat-key">Base</span><span class="stat-val">Brampton, ON</span></div>
+          <div class="stat-item"><span class="stat-key">Focus</span><span class="stat-val">Equities, ETFs</span></div>
+          <div class="stat-item"><span class="stat-key">Strategy</span><span class="stat-val">Long-term growth</span></div>
+          <div class="stat-item"><span class="stat-key">Style</span><span class="stat-val">Fundamental</span></div>
+        </div>
+      </div>
+      <div class="about-content">
+        <h3>My story</h3>
+        <p>Edit this section to tell your story. Where did you grow up? What got you interested in markets? What was the first stock you ever bought and why?</p>
+        <p>This is your space — not a corporate bio, but a genuine account of how you got here and what drives you to track markets every day.</p>
+        <h3>The journey</h3>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-year">20XX — START</div>
+            <div class="timeline-text">First exposure to investing. Opened a brokerage account and started learning the basics.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">20XX — LEARNING</div>
+            <div class="timeline-text">Deep dive into fundamentals — ROI, ROE, P/E ratios, and how to evaluate a company's financials.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">20XX — BUILDING</div>
+            <div class="timeline-text">Started building a disciplined portfolio and tracking performance systematically.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">TODAY</div>
+            <div class="timeline-text">Continuing to learn, adapt, and document the journey publicly through this site.</div>
+          </div>
+        </div>
+        <h3>Philosophy</h3>
+        <p>Edit this to describe your investment philosophy. Value? Growth? Dividend? What metrics matter most to you and why?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section id="portfolio">
+  <div class="container">
+    <div class="section-label">// 02 — Portfolio</div>
+    <div class="section-title">Portfolio <span>dashboard</span></div>
+    <p class="section-sub">Live metrics across all holdings. Add or remove positions to keep this current.</p>
+
+    <div class="metric-strip">
+      <div class="metric-block"><div class="label">Invested</div><div class="value" id="m-cost">—</div></div>
+      <div class="metric-block"><div class="label">Mkt value</div><div class="value" id="m-val">—</div></div>
+      <div class="metric-block"><div class="label">Gain / loss</div><div class="value" id="m-gain">—</div></div>
+      <div class="metric-block"><div class="label">Portfolio ROI</div><div class="value" id="m-roi">—</div></div>
+      <div class="metric-block"><div class="label">Avg ROE</div><div class="value" id="m-roe">—</div></div>
+      <div class="metric-block"><div class="label">SWR / yr</div><div class="value" id="m-swr">—</div></div>
+    </div>
+
+    <div class="port-grid">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Holdings</span><span class="panel-tag" id="holding-count">0 positions</span></div>
+        <div id="holdings-wrap" style="overflow-x:auto">
+          <div style="padding:40px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--text4)">No positions yet — add below.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Allocation</span><span class="panel-tag">by type</span></div>
+        <div class="panel-body">
+          <div id="alloc-empty" style="text-align:center;padding:40px 0;font-family:var(--mono);font-size:11px;color:var(--text4)">Awaiting data</div>
+          <div id="alloc-wrap" style="display:none">
+            <div id="alloc-legend" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;font-family:var(--mono);font-size:10px;color:var(--text2)"></div>
+            <div style="position:relative;height:200px"><canvas id="allocChart" role="img" aria-label="Allocation by type"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:14px">
+      <div class="panel-header"><span class="panel-title">ROI by holding</span><span class="panel-tag">%</span></div>
+      <div class="panel-body">
+        <div id="roi-empty" style="text-align:center;padding:20px;font-family:var(--mono);font-size:11px;color:var(--text4)">Awaiting data</div>
+        <div id="roi-wrap" style="display:none;position:relative"><canvas id="roiChart" role="img" aria-label="ROI by holding"></canvas></div>
+      </div>
+    </div>
+
+    <div class="add-form">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--sky2);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:14px;font-weight:700">Add position</div>
+      <div class="form-row">
+        <div class="form-group"><label>Ticker</label><input id="in-ticker" placeholder="AAPL" maxlength="12"></div>
+        <div class="form-group"><label>Type</label><select id="in-type"><option>Stock</option><option>ETF</option><option>Bond</option><option>REIT</option><option>Crypto</option><option>Other</option></select></div>
+        <div class="form-group"><label>Cost basis ($)</label><input id="in-cost" type="number" min="0" placeholder="10000"></div>
+        <div class="form-group"><label>Mkt value ($)</label><input id="in-value" type="number" min="0" placeholder="13000"></div>
+        <div class="form-group"><label>Equity ($) opt.</label><input id="in-equity" type="number" min="0" placeholder="80000"></div>
+        <div class="form-group"><label>Net income ($) opt.</label><input id="in-income" type="number" placeholder="9000"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="btn-add" onclick="addHolding()">+ Add position</button>
+        <span class="error-msg" id="port-err"></span>
+      </div>
+    </div>
+
+    <div class="mwr-panel">
+      <div class="panel-header"><span class="panel-title">MWR calculator</span><span class="panel-tag">money-weighted return</span></div>
+      <div class="panel-body">
+        <div class="form-row" style="max-width:600px">
+          <div class="form-group"><label>Initial invest ($)</label><input id="mwr-init" type="number" placeholder="50000"></div>
+          <div class="form-group"><label>Final value ($)</label><input id="mwr-final" type="number" placeholder="68000"></div>
+          <div class="form-group"><label>Years held</label><input id="mwr-years" type="number" step="0.1" placeholder="3"></div>
+          <div class="form-group" style="display:flex;align-items:flex-end"><button class="btn-add" onclick="calcMWR()" style="width:100%">Calculate</button></div>
+        </div>
+      </div>
+      <div class="mwr-result" id="mwr-result"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITIES -->
+<section id="securities">
+  <div class="container">
+    <div class="section-label">// 03 — Watchlist</div>
+    <div class="section-title">Securities <span>tracker</span></div>
+    <p class="section-sub">My current positions and watchlist — updated as market conditions change. Personal thesis only, not financial advice.</p>
+
+    <div class="securities-controls">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--sky2);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:14px;font-weight:700">Add security</div>
+      <div class="sec-form-row">
+        <div class="form-group"><label>Ticker</label><input id="s-ticker" placeholder="NVDA" maxlength="10"></div>
+        <div class="form-group"><label>Company name</label><input id="s-name" placeholder="Nvidia Corporation"></div>
+        <div class="form-group"><label>Price ($)</label><input id="s-price" type="number" placeholder="875.00"></div>
+        <div class="form-group"><label>Change (%)</label><input id="s-change" type="number" step="0.01" placeholder="2.4"></div>
+        <div class="form-group"><label>Signal</label><select id="s-signal"><option>BUY</option><option>HOLD</option><option>WATCH</option></select></div>
+        <div class="form-group" style="display:flex;align-items:flex-end"><button class="btn-add" onclick="addSecurity()" style="width:100%">+ Add</button></div>
+      </div>
+      <div class="form-group" style="margin-top:10px">
+        <label>Investment thesis</label>
+        <input id="s-thesis" placeholder="e.g. Strong AI chip demand, dominant market position, expanding data centre revenue...">
+      </div>
+    </div>
+
+    <div class="securities-grid" id="securities-grid">
+      <div class="security-card">
+        <div class="s-signal signal-watch">Watch</div>
+        <div class="s-ticker">EXAMPLE</div>
+        <div class="s-name">Add your first security above</div>
+        <div class="s-price">$—</div>
+        <div class="s-change" style="color:var(--text4)">—%</div>
+        <div class="s-thesis">Your investment thesis will appear here. Explain why you're watching this security and what would make you buy, hold, or sell.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCEPTS -->
+<section id="concepts">
+  <div class="container">
+    <div class="section-label">// 04 — Education</div>
+    <div class="section-title">Market <span>concepts</span></div>
+    <p class="section-sub">Key financial terms explained simply — the building blocks of informed investing.</p>
+    <div class="concepts-grid">
+      <div class="concept-card"><div class="c-header"><span class="c-term">ROI</span><span class="c-cat">Returns</span></div><div class="c-body">Return on Investment measures profit relative to what you put in. A 20% ROI means for every $100 invested, you made $20.<div class="c-formula">ROI = (Gain − Cost) / Cost × 100</div></div></div>
+      <div class="concept-card"><div class="c-header"><span class="c-term">ROE</span><span class="c-cat">Profitability</span></div><div class="c-body">Return on Equity tells you how efficiently a company uses shareholder money to generate profit. A high ROE signals a capital-efficient business.<div class="c-formula">ROE = Net Income / Shareholders' Equity × 100</div></div></div>
+      <div class="concept-card"><div class="c-header"><span class="c-term">MWR</span><span class="c-cat">Performance</span></div><div class="c-body">Money-Weighted Return is your personal rate of return — the IRR of all cash flows. Accounts for the timing of every deposit and withdrawal.<div class="c-formula">MWR = (Final / Initial)^(1/years) − 1</div></div></div>
+      <div class="concept-card"><div class="c-header"><span class="c-term">SWR</span><span class="c-cat">Retirement</span></div><div class="c-body">Safe Withdrawal Rate — how much you can withdraw annually without running out in 30 years. The "4% rule" comes from the Trinity Study.<div class="c-formula">SWR = Portfolio Value × 0.04</div></div></div>
+      <div class="concept-card"><div class="c-header"><span class="c-term">P/E Ratio</span><span class="c-cat">Valuation</span></div><div class="c-body">Price-to-Earnings compares share price to earnings per share. A high P/E can mean high growth expectations — or an overvalued stock.<div class="c-formula">P/E = Share Price / Earnings Per Share</div></div></div>
+      <div class="concept-card"><div class="c-header"><span class="c-term">REIT</span><span class="c-cat">Asset class</span></div><div class="c-body">Real Estate Investment Trusts let you invest in property like a stock. By law they distribute 90%+ of taxable income as dividends — high-yield assets.<div class="c-formula">Dividend Yield = Annual Dividend / Share Price</div></div></div>
+      <div class="concept-card"><div class="c-header"><span class="c-term">ETF</span><span class="c-cat">Instruments</span></div><div class="c-body">Exchange-Traded Funds hold a basket of assets and trade like a stock. Instant diversification at low cost — VTI holds 3,500+ US stocks in one instrument.<div class="c-formula">Expense Ratio = Annual Fee / Fund Value</div></div></div>
+      <div class="concept-card"><div class="c-header"><span class="c-term">Beta</span><span class="c-cat">Risk</span></div><div class="c-body">Beta measures volatility relative to the market. A beta of 1.5 means the stock moves 50% more than the S&P 500 in either direction.<div class="c-formula">Beta &gt; 1 = more volatile than market</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WALL STREET -->
+<section id="wallstreet">
+  <div class="container">
+    <div class="section-label">// 05 — Market intelligence</div>
+    <div class="section-title">Wall Street <span>today</span></div>
+    <p class="section-sub">My read on current conditions plus the latest headlines. Updated regularly.</p>
+
+    <div class="indices-bar">
+      <div class="index-block"><div class="index-name">S&P 500</div><div class="index-val">5,308</div><div class="index-chg up">+0.48%</div></div>
+      <div class="index-block"><div class="index-name">NASDAQ</div><div class="index-val">18,702</div><div class="index-chg up">+0.71%</div></div>
+      <div class="index-block"><div class="index-name">DOW</div><div class="index-val">39,512</div><div class="index-chg dn">-0.12%</div></div>
+      <div class="index-block"><div class="index-name">VIX</div><div class="index-val">14.2</div><div class="index-chg dn">-3.1%</div></div>
+    </div>
+
+    <div class="ws-grid">
+      <div class="ws-panel">
+        <div class="panel-header"><span class="panel-title">My take</span><span class="panel-tag">updated manually</span></div>
+        <div class="ws-commentary">
+          <div class="commentary-date" id="commentary-date"></div>
+          <div class="commentary-title">Edit this to add your current market view</div>
+          <div class="commentary-body">This is where you write your own market commentary. What are you seeing right now? Which sectors are you watching? Bullish or bearish — and why?<br><br>Update this after major events: Fed announcements, earnings season, macro shifts. Make it yours.</div>
+          <div class="commentary-tags"><span class="c-tag">Macro</span><span class="c-tag">Fed policy</span><span class="c-tag">Earnings</span></div>
+        </div>
+      </div>
+      <div class="ws-panel">
+        <div class="panel-header"><span class="panel-title">Headlines</span><span class="panel-tag">update manually</span></div>
+        <div class="news-feed">
+          <div class="news-item"><div class="news-source">WSJ</div><div class="news-headline">Replace these with real headlines you want to track — paste from your news sources.</div><div class="news-time">Just now</div></div>
+          <div class="news-item"><div class="news-source">Bloomberg</div><div class="news-headline">Fed signals patience on rate cuts as inflation remains sticky above 2% target</div><div class="news-time">2h ago</div></div>
+          <div class="news-item"><div class="news-source">Reuters</div><div class="news-headline">Tech earnings season kicks off — analysts watching AI capex guidance closely</div><div class="news-time">4h ago</div></div>
+          <div class="news-item"><div class="news-source">FT</div><div class="news-headline">Oil prices fall on demand concerns as global growth outlook dims</div><div class="news-time">6h ago</div></div>
+          <div class="news-item"><div class="news-source">CNBC</div><div class="news-headline">Canadian dollar under pressure amid trade uncertainty with US partners</div><div class="news-time">8h ago</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>Built by <span>WallStreetSingh</span> · Not financial advice · All data self-reported</div>
+  <div style="margin-top:6px;font-size:9px;letter-spacing:0.1em">BRAMPTON, ON · <span id="footer-year"></span></div>
+</footer>
+
+<script>
+let holdings=[], securities=[], allocChart=null, roiChart=null;
+const COLORS=['#1565c0','#0288d1','#f57c00','#6a1b9a','#2e7d32','#c62828','#00838f'];
+
+function fmtMoney(n){ return isNaN(n)?'—':'$'+Math.abs(Math.round(n)).toLocaleString(); }
+function fmtPct(n,d=1){ return (isNaN(n)||n===null)?'—':(n>=0?'+':'')+n.toFixed(d)+'%'; }
+function roi(h){ return (h.value-h.cost)/h.cost*100; }
+function roe(h){ return h.equity>0?h.income/h.equity*100:null; }
+
+function addHolding(){
+  const ticker=document.getElementById('in-ticker').value.trim().toUpperCase();
+  const type=document.getElementById('in-type').value;
+  const cost=parseFloat(document.getElementById('in-cost').value);
+  const value=parseFloat(document.getElementById('in-value').value);
+  const equity=parseFloat(document.getElementById('in-equity').value)||0;
+  const income=parseFloat(document.getElementById('in-income').value)||0;
+  const err=document.getElementById('port-err');
+  if(!ticker){err.textContent='Enter a ticker.';return;}
+  if(isNaN(cost)||cost<=0){err.textContent='Enter valid cost.';return;}
+  if(isNaN(value)||value<=0){err.textContent='Enter valid value.';return;}
+  err.textContent='';
+  holdings.push({ticker,type,cost,value,equity,income});
+  ['in-ticker','in-cost','in-value','in-equity','in-income'].forEach(id=>document.getElementById(id).value='');
+  renderPortfolio();
+}
+
+function removeHolding(i){holdings.splice(i,1);renderPortfolio();}
+
+function renderPortfolio(){renderMetrics();renderTable();renderAllocChart();renderROIChart();updateHero();}
+
+function renderMetrics(){
+  const e=holdings.length===0;
+  if(!e){
+    const tc=holdings.reduce((s,h)=>s+h.cost,0),tv=holdings.reduce((s,h)=>s+h.value,0);
+    const g=tv-tc,r=(tv-tc)/tc*100;
+    const ra=holdings.map(h=>roe(h)).filter(v=>v!==null);
+    const avgROE=ra.length?ra.reduce((a,b)=>a+b,0)/ra.length:null;
+    document.getElementById('m-cost').textContent=fmtMoney(tc);
+    document.getElementById('m-val').textContent=fmtMoney(tv);
+    const gEl=document.getElementById('m-gain');gEl.textContent=(g>=0?'+':'-')+fmtMoney(Math.abs(g));gEl.className='value '+(g>=0?'up':'dn');
+    const rEl=document.getElementById('m-roi');rEl.textContent=fmtPct(r);rEl.className='value '+(r>=0?'up':'dn');
+    document.getElementById('m-roe').textContent=avgROE!==null?fmtPct(avgROE):'N/A';
+    document.getElementById('m-swr').textContent=fmtMoney(tv*0.04);
+  } else {
+    ['m-cost','m-val','m-gain','m-roi','m-roe','m-swr'].forEach(id=>{const el=document.getElementById(id);el.textContent='—';el.className='value';});
+  }
+  document.getElementById('holding-count').textContent=holdings.length+' position'+(holdings.length===1?'':'s');
+}
+
+function renderTable(){
+  const wrap=document.getElementById('holdings-wrap');
+  if(!holdings.length){wrap.innerHTML='<div style="padding:40px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--text4)">No positions yet — add below.</div>';return;}
+  const tc={Stock:'tag-stock',ETF:'tag-etf',Bond:'tag-bond',REIT:'tag-reit',Crypto:'tag-crypto',Other:'tag-other'};
+  wrap.innerHTML=`<table><thead><tr><th style="padding-left:16px">Ticker</th><th>Type</th><th>Cost</th><th>Value</th><th>ROI</th><th>ROE</th><th></th></tr></thead><tbody>
+  ${holdings.map((h,i)=>{const r=roi(h),e=roe(h);return`<tr><td style="padding-left:16px"><span class="ticker">${h.ticker}</span></td><td><span class="tag ${tc[h.type]||'tag-other'}">${h.type}</span></td><td>${fmtMoney(h.cost)}</td><td>${fmtMoney(h.value)}</td><td class="${r>=0?'roi-pos':'roi-neg'}">${fmtPct(r)}</td><td class="roe-val">${e!==null?fmtPct(e):'—'}</td><td><button class="btn-remove" onclick="removeHolding(${i})">✕</button></td></tr>`;}).join('')}
+  </tbody></table>`;
+}
+
+function renderAllocChart(){
+  const ee=document.getElementById('alloc-empty'),ew=document.getElementById('alloc-wrap');
+  if(!holdings.length){ee.style.display='block';ew.style.display='none';return;}
+  ee.style.display='none';ew.style.display='block';
+  const types=[...new Set(holdings.map(h=>h.type))];
+  const data=types.map(t=>holdings.filter(h=>h.type===t).reduce((s,h)=>s+h.value,0));
+  const colors=COLORS.slice(0,types.length);
+  const total=data.reduce((a,b)=>a+b,0);
+  document.getElementById('alloc-legend').innerHTML=types.map((t,i)=>`<span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;background:${colors[i]};display:inline-block;border-radius:2px"></span>${t} ${(data[i]/total*100).toFixed(1)}%</span>`).join('');
+  if(allocChart)allocChart.destroy();
+  allocChart=new Chart(document.getElementById('allocChart'),{type:'doughnut',data:{labels:types,datasets:[{data,backgroundColor:colors,borderWidth:3,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+}
+
+function renderROIChart(){
+  const ee=document.getElementById('roi-empty'),ew=document.getElementById('roi-wrap');
+  if(!holdings.length){ee.style.display='block';ew.style.display='none';return;}
+  ee.style.display='none';ew.style.display='block';
+  const labels=holdings.map(h=>h.ticker);
+  const data=holdings.map(h=>parseFloat(roi(h).toFixed(2)));
+  const colors=data.map(v=>v>=0?'#1b5e20':'#c62828');
+  ew.style.height=Math.max(180,holdings.length*44+60)+'px';
+  if(roiChart)roiChart.destroy();
+  roiChart=new Chart(document.getElementById('roiChart'),{type:'bar',data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:0,borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>v+'%',color:'#4a6fa5',font:{family:'IBM Plex Mono',size:10}},grid:{color:'rgba(10,35,66,0.06)'}},y:{ticks:{color:'#1a3f72',font:{family:'IBM Plex Mono',size:11}},grid:{display:false}}}}});
+}
+
+function updateHero(){
+  if(!holdings.length){['hero-roi','hero-roe','hero-val','hero-swr'].forEach((id,i)=>document.getElementById(id).textContent=['+0.00%','N/A','$0','$0'][i]);return;}
+  const tc=holdings.reduce((s,h)=>s+h.cost,0),tv=holdings.reduce((s,h)=>s+h.value,0);
+  const r=(tv-tc)/tc*100;
+  const ra=holdings.map(h=>roe(h)).filter(v=>v!==null);
+  const avgROE=ra.length?ra.reduce((a,b)=>a+b,0)/ra.length:null;
+  document.getElementById('hero-roi').textContent=fmtPct(r);
+  document.getElementById('hero-roe').textContent=avgROE!==null?fmtPct(avgROE):'N/A';
+  document.getElementById('hero-val').textContent=fmtMoney(tv);
+  document.getElementById('hero-swr').textContent=fmtMoney(tv*0.04)+'/yr';
+}
+
+function calcMWR(){
+  const init=parseFloat(document.getElementById('mwr-init').value);
+  const fin=parseFloat(document.getElementById('mwr-final').value);
+  const yrs=parseFloat(document.getElementById('mwr-years').value);
+  const el=document.getElementById('mwr-result');
+  if(isNaN(init)||isNaN(fin)||isNaN(yrs)||init<=0||yrs<=0){el.style.display='block';el.style.color='var(--red)';el.style.background='#ffebee';el.style.padding='14px 16px';el.textContent='Please fill in all three fields.';return;}
+  const mwr=(Math.pow(fin/init,1/yrs)-1)*100;
+  el.style.display='block';
+  el.style.color=mwr>=0?'var(--green-val)':'var(--red)';
+  el.style.background=mwr>=0?'#e8f5e9':'#ffebee';
+  el.style.padding='14px 16px';
+  el.textContent=`MWR = ${mwr>=0?'+':''}${mwr.toFixed(2)}%/yr  →  $${Math.round(init).toLocaleString()} grew to $${Math.round(fin).toLocaleString()} over ${yrs} year${yrs===1?'':'s'}`;
+}
+
+function addSecurity(){
+  const ticker=document.getElementById('s-ticker').value.trim().toUpperCase();
+  const name=document.getElementById('s-name').value.trim();
+  const price=parseFloat(document.getElementById('s-price').value);
+  const change=parseFloat(document.getElementById('s-change').value);
+  const signal=document.getElementById('s-signal').value;
+  const thesis=document.getElementById('s-thesis').value.trim();
+  if(!ticker||!name)return;
+  securities.push({ticker,name,price,change,signal,thesis});
+  ['s-ticker','s-name','s-price','s-change','s-thesis'].forEach(id=>document.getElementById(id).value='');
+  renderSecurities();
+}
+
+function removeSecurity(i){securities.splice(i,1);renderSecurities();}
+
+function renderSecurities(){
+  const grid=document.getElementById('securities-grid');
+  if(!securities.length){grid.innerHTML=`<div class="security-card"><div class="s-signal signal-watch">Watch</div><div class="s-ticker">EXAMPLE</div><div class="s-name">Add your first security above</div><div class="s-price">$—</div><div class="s-change" style="color:var(--text4)">—%</div><div class="s-thesis">Your investment thesis will appear here.</div></div>`;return;}
+  const sc={BUY:'signal-buy',HOLD:'signal-hold',WATCH:'signal-watch'};
+  grid.innerHTML=securities.map((s,i)=>`<div class="security-card"><div class="s-signal ${sc[s.signal]||'signal-watch'}">${s.signal}</div><div class="s-ticker">${s.ticker}</div><div class="s-name">${s.name}</div><div class="s-price">${!isNaN(s.price)?'$'+s.price.toLocaleString():'—'}</div><div class="s-change ${!isNaN(s.change)&&s.change>=0?'roi-pos':'roi-neg'}">${!isNaN(s.change)?(s.change>=0?'+':'')+s.change.toFixed(2)+'%':'—'}</div><div class="s-thesis">${s.thesis||'No thesis entered.'}</div><div style="margin-top:12px"><button class="btn-remove" onclick="removeSecurity(${i})">✕ Remove</button></div></div>`).join('');
+}
+
+document.getElementById('footer-year').textContent=new Date().getFullYear();
+document.getElementById('commentary-date').textContent=new Date().toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric'}).toUpperCase();
+const hr=new Date().getHours(),ms=document.getElementById('market-status'),open=hr>=9&&hr<16;
+ms.textContent=open?'OPEN':'CLOSED'; ms.style.color=open?'#69f0ae':'#ff5252';
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(document.activeElement.closest('.add-form'))addHolding();
+    if(document.activeElement.closest('.securities-controls'))addSecurity();
+  }
+});
+</script>
+</body>
+</html>
